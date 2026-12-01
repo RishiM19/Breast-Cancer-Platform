@@ -60,9 +60,12 @@ class FeedbackSubmission(BaseModel):
     reasoning: str = Field(min_length=1, max_length=2000)
     feedback_type: Literal["reviewed", "independent_assessment", "uncertain", "pathology_confirmed", "clinically_overridden"] = "independent_assessment"
     doctor_id: str = Field(default="anonymous", min_length=1, max_length=100)
+    pixel_revision: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def assessment_required(self):
+        if self.pixel_revision is not None and self.feedback_type != "independent_assessment":
+            raise ValueError("Pixel revisions may be linked to independent assessments")
         if self.feedback_type == "reviewed" and self.corrected_prediction is not None:
             raise ValueError("Review-only submissions cannot include an assessment")
         if self.feedback_type in {"independent_assessment", "pathology_confirmed", "clinically_overridden"} and self.corrected_prediction is None:

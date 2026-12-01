@@ -307,9 +307,9 @@ export default function App() {
     if(currentAnalysis && activePatientId)setReviewOpen(true);
   };
   const handleCorrection = () => setCurrentScreen('correction');
-  const handleCorrectionSubmit = async (assessment:string,notes:string,reviewerId:string) => {
+  const handleCorrectionSubmit = async (assessment:string,notes:string,reviewerId:string,pixelRevision?:number) => {
     if(!activePatientId)throw new Error('No active research record.');
-    await submitReview(activePatientId,reviewerId,notes,'independent_assessment',assessment);
+    await submitReview(activePatientId,reviewerId,notes,'independent_assessment',assessment,null,pixelRevision);
   };
 
   const handleCorrectionCancel = () => {
@@ -399,6 +399,12 @@ export default function App() {
         <PatientList
           patientDatabase={patientDatabase}
           onViewReport={handleViewReport}
+          onCorrectPixels={patient => {
+            activePatientIdRef.current = patient.id;
+            setActivePatientId(patient.id);
+            setCurrentAnalysis({ ...patient.analysis, originalImage: patient.originalImage, heatmapImage: patient.heatmapImage });
+            handleCorrection();
+          }}
           onDeletePatient={handleDeletePatient}
         />
       )}
@@ -416,6 +422,8 @@ export default function App() {
       )}
       {currentScreen === 'correction' && (
         <CorrectionMode
+          key={activePatientId}
+          caseId={activePatientId ?? undefined}
           currentPrediction={currentAnalysis?.multiModel?.research_verdict?.prediction ?? currentAnalysis?.prediction ?? 'No validated consensus available'}
           originalImage={activePatient?.originalImage}
           onSubmit={handleCorrectionSubmit}

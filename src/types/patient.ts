@@ -121,6 +121,7 @@ export interface PatientAnalysis {
 }
 
 export interface HumanReview {
+  pixel_case_id?: string; pixel_revision?: number;
   status: 'recorded'; kind?: string; prediction: string | null; notes: string;
   reviewer_id?: string; identity_verified?: false; created_at?: string; feedback_id?: string;
   declared_confidence?: number | null;

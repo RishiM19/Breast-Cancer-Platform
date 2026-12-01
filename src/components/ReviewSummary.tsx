@@ -1,4 +1,12 @@
-import type { PatientAnalysis } from '../types/patient';
+import type { HumanReview, PatientAnalysis } from '../types/patient';
+import { pixelCoordinatesUrl } from '../lib/api';
+
+function PixelReviewLink({ review }: { review: HumanReview }) {
+  if (!review.pixel_case_id || !review.pixel_revision) return null;
+  return <p><a className="underline" href={pixelCoordinatesUrl(review.pixel_case_id, review.pixel_revision)}>
+    Download pixel coordinates (revision {review.pixel_revision})
+  </a></p>;
+}
 
 export function ReviewSummary({ analysis }: { analysis: PatientAnalysis }) {
   const review = analysis.humanReview;
@@ -12,8 +20,9 @@ export function ReviewSummary({ analysis }: { analysis: PatientAnalysis }) {
       <p>Review type: {review.kind?.replaceAll('_', ' ') ?? 'Historical review'}</p>
       <p className="whitespace-pre-wrap">Reviewer note: {review.notes}</p>
       <p>Recorded: {review.created_at ? new Date(review.created_at).toLocaleString() : 'Unknown'}</p>
+      <PixelReviewLink review={review} />
       <p>Saved review entries: {analysis.reviewHistory?.length ?? 'Unknown (history not recorded)'}</p>
-      {analysis.reviewHistory && <details className="l-limitations"><summary>View review history</summary>{analysis.reviewHistory.map((h,i)=><div className="l-history-entry" key={h.feedback_id??i}><p>{h.created_at?new Date(h.created_at).toLocaleString():'Date unavailable'} · {h.reviewer_id??'Reviewer not recorded'} (unverified)</p><p>{h.kind?.replaceAll('_',' ')??'Review'}: {h.prediction??'Not assessed'}</p><p>{h.notes}</p></div>)}</details>}
+      {analysis.reviewHistory && <details className="l-limitations"><summary>View review history</summary>{analysis.reviewHistory.map((h,i)=><div className="l-history-entry" key={h.feedback_id??i}><p>{h.created_at?new Date(h.created_at).toLocaleString():'Date unavailable'} · {h.reviewer_id??'Reviewer not recorded'} (unverified)</p><p>{h.kind?.replaceAll('_',' ')??'Review'}: {h.prediction??'Not assessed'}</p><p>{h.notes}</p><PixelReviewLink review={h} /></div>)}</details>}
     </div>}
   </section>;
 }
